@@ -1,0 +1,45 @@
+name: Build APK
+
+on:
+  workflow_dispatch:
+    inputs:
+      app_name:
+        required: true
+      company_name:
+        required: true
+      website_url:
+        required: true
+      package_name:
+        required: true
+      theme_color:
+        required: true
+      background_color:
+        required: true
+      icon_base64:
+        required: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+      
+      - name: Update app config
+        run: |
+          # Update strings.xml, colors.xml, etc. with inputs
+          echo "Building: ${{ github.event.inputs.app_name }}"
+      
+      - name: Build APK
+        run: ./gradlew assembleRelease
+      
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: app-release-apk
+          path: app/build/outputs/apk/release/*.apk
